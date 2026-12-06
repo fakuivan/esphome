@@ -3,6 +3,7 @@ esphome:
   devices:
     - id: child_device
       name: Child Device
+      relation: via
   on_boot:
     then:
       - device.set_available:

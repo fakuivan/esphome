@@ -1,6 +1,8 @@
+# USE_SENSOR without codegen sensors. Plain yaml.safe_load, no ESPHome tags.
+sensor: []
+# USE_DEVICES for test_device.cpp
 esphome:
-  build_flags:
-    - -DUSE_DEVICES
-    - -DESPHOME_DEVICE_COUNT=1
-    - -DUSE_CONTROLLER_REGISTRY
-    - -DCONTROLLER_REGISTRY_MAX=1
+  devices:
+    - id: core_test_device
+      name: Core test device
+      relation: via

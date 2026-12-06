@@ -8,7 +8,6 @@ def test_device_set_available_action(generate_main: Callable[[str], str]) -> Non
         "tests/component_tests/esphome/test_device_availability.yaml"
     )
 
-    assert main_cpp.count("DeviceSetAvailableAction<>(child_device)") == 2
-    assert main_cpp.count("->set_available([]() -> bool {") == 2
-    assert "return false;" in main_cpp
-    assert "return true;" in main_cpp
+    # Both actions apply to the device directly, with no action object of their own
+    assert "::child_device->set_available(false);" in main_cpp
+    assert main_cpp.count("::child_device->set_available(") == 2

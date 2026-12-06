@@ -25,8 +25,8 @@ enum class BLEComponentState : uint8_t {
 
 /// One advertisement report from the controller.
 struct BLEScanReport {
-  uint8_t mac[6];  // LSB-first, as the controller delivers it
-  int8_t rssi;     // signed dBm
+  uint8_t mac[MAC_ADDRESS_SIZE];  // LSB-first, as the controller delivers it
+  int8_t rssi;                    // signed dBm
   uint8_t addr_type;
   uint8_t adv_event_type;  // GAP advertising event type (ADV_IND .. SCAN_RSP); lets a merger tell the two apart
   uint8_t data_len;        // bytes valid in data[]
@@ -77,14 +77,10 @@ class RP2040BLE final : public Component {
   /// (LSB-first) order, hence the explicit names. All zeros until the stack
   /// reports ACTIVE (BTstack reads the address from the controller during
   /// power-up).
-  void get_mac_msb_first(uint8_t out[6]) const;
+  void get_mac_msb_first(uint8_t out[MAC_ADDRESS_SIZE]) const;
 
-#ifdef RP2040_BLE_SCAN_LISTENER_COUNT
   /// Register a consumer for scan reports (delivered on the main loop via loop()).
-  /// Storage is codegen-sized: the consumer's codegen requests a slot via
-  /// request_scan_listener_slot(), which emits RP2040_BLE_SCAN_LISTENER_COUNT.
-  void register_scan_listener(BLEScanListener *listener) { this->scan_listeners_.push_back(listener); }
-#endif
+  SLOT_LIST(BLEScanListener, scan_listeners_, register_scan_listener, RP2040_BLE_SCAN_LISTENER_COUNT)
 
   /// Start a controller scan; active sends scan requests and receives scan
   /// responses as separate reports. Interval/window are in BLE units
@@ -118,11 +114,6 @@ class RP2040BLE final : public Component {
   void enqueue_scan_report_(const uint8_t *mac_lsb_first, int8_t rssi, uint8_t addr_type, uint8_t adv_event_type,
                             const uint8_t *data, uint16_t data_len);
 
-#ifdef RP2040_BLE_SCAN_LISTENER_COUNT
-  // Codegen-sized: no heap allocation, no std::vector template instantiation —
-  // the same StaticVector pattern as the tracker's ble_device_base listeners.
-  StaticVector<BLEScanListener *, RP2040_BLE_SCAN_LISTENER_COUNT> scan_listeners_;
-#endif
   // Report ring: the BTstack packet handler (async-context IRQ) allocates a
   // report from the pool, fills it and pushes the pointer; loop() pops,
   // dispatches and releases. Lock-free SPSC — the esp32_ble/bk72xx_ble pattern.
@@ -135,7 +126,7 @@ class RP2040BLE final : public Component {
   btstack_packet_callback_registration_t hci_event_callback_registration_{};
   btstack_packet_callback_registration_t sm_event_callback_registration_{};
 
-  uint8_t ble_mac_[6]{0};  // printable (MSB-first) order; zeros until ACTIVE
+  uint8_t ble_mac_[MAC_ADDRESS_SIZE]{0};  // printable (MSB-first) order; zeros until ACTIVE
   BLEComponentState state_{BLEComponentState::STATE_OFF};
   bool enable_on_boot_{true};
   bool btstack_initialized_{false};
