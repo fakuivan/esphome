@@ -6,18 +6,6 @@
 
 namespace esphome::api {
 
-#ifdef USE_DEVICES
-// Sends each sub-device's availability before any entity state, so clients apply it from the start
-bool InitialStateIterator::on_begin() {
-  const auto devices = App.get_devices();
-  if (this->at_ >= devices.size())
-    return true;
-  if (!this->client_->send_device_state(devices[this->at_]))
-    return false;
-  return ++this->at_ >= devices.size();
-}
-#endif
-
 // Entity handlers for types with a state message (generated from api_entity_types.h)
 #define API_ENTITY_TYPE_(type, name, info)
 #define API_STATE_ENTITY_TYPE_(type, name, info, state, callback) INITIAL_STATE_HANDLER(name, type, state)

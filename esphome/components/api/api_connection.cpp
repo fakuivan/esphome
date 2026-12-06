@@ -542,16 +542,16 @@ uint16_t APIConnection::fill_and_encode_entity_info_with_device_class(EntityBase
 }
 
 #ifdef USE_DEVICES
-bool APIConnection::send_device_state(Device *device) {
+void APIConnection::send_device_state(Device *device) {
   if (!this->client_supports_api_version(1, 21)) {
     if (!device->is_available()) {
       ESP_LOGW(TAG, "Cannot report sub-device '%s' as unavailable to client '%s': API 1.21+ required",
                device->get_name(), this->get_name());
     }
-    return true;
+    return;
   }
-  return this->send_message_smart_source_(device, DeviceStateResponse::MESSAGE_TYPE,
-                                          DeviceStateResponse::ESTIMATED_SIZE, DeferredBatch::AUX_DATA_UNUSED);
+  this->send_message_smart_source_(device, DeviceStateResponse::MESSAGE_TYPE, DeviceStateResponse::ESTIMATED_SIZE,
+                                   DeferredBatch::AUX_DATA_UNUSED);
 }
 
 uint16_t APIConnection::try_send_device_state(Device *device, APIConnection *conn, uint32_t remaining_size) {
@@ -560,6 +560,11 @@ uint16_t APIConnection::try_send_device_state(Device *device, APIConnection *con
   resp.available = device->is_available();
   return encode_to_buffer_slow(DeviceStateResponse::calc_size_msg(&resp), &DeviceStateResponse::encode_msg, &resp, conn,
                                remaining_size);
+}
+
+void APIConnection::send_device_states_() {
+  for (auto *device : App.get_devices())
+    this->send_device_state(device);
 }
 #endif
 

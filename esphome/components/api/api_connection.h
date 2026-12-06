@@ -111,7 +111,7 @@ class APIConnection final : public APIServerConnectionBase {
                                    ListEntitiesDoneResponse::ESTIMATED_SIZE);
   }
 #ifdef USE_DEVICES
-  bool send_device_state(Device *device);
+  void send_device_state(Device *device);
 #endif
 #ifdef USE_COVER
   void on_cover_command_request(const CoverCommandRequest &msg);
@@ -281,6 +281,11 @@ class APIConnection final : public APIServerConnectionBase {
 #endif
   void on_list_entities_request() { this->begin_iterator_(ActiveIterator::LIST_ENTITIES); }
   void on_subscribe_states_request() {
+#ifdef USE_DEVICES
+    // Queue each sub-device's availability before live states start flowing, so a client never gets an entity
+    // state ahead of it, even while list_entities holds back the initial states
+    this->send_device_states_();
+#endif
     this->flags_.state_subscription = true;
     // Start initial state iterator only if no iterator is active
     // If list_entities is running, we'll start initial_state when it completes
@@ -691,6 +696,9 @@ class APIConnection final : public APIServerConnectionBase {
   }
   // Batch items hold a void pointer; callers pass EntityBase * (never a derived entity pointer) or Device *
   bool send_message_smart_source_(void *source, uint16_t message_type, uint8_t estimated_size, uint8_t aux_data_index);
+#ifdef USE_DEVICES
+  void send_device_states_();
+#endif
 
   // Helper function to schedule a deferred message with known message type
   bool schedule_message_(EntityBase *entity, uint16_t message_type, uint8_t estimated_size,

@@ -16,7 +16,6 @@ from esphome.const import (
     CONF_AREA,
     CONF_AREA_ID,
     CONF_AREAS,
-    CONF_AVAILABLE,
     CONF_BUILD_FLAGS,
     CONF_BUILD_PATH,
     CONF_COMMENT,
@@ -74,6 +73,7 @@ from esphome.types import ConfigType
 
 CONF_CONTACT = "contact"
 CONF_LOOP_INTERVAL = "loop_interval"
+CONF_AVAILABLE = "available"
 CONF_RELATION = "relation"
 CONF_SBOM = "sbom"
 CONF_SUPPLIER = "supplier"
